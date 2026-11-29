@@ -33,8 +33,9 @@ page goes through them; they're worth taking back into the template.
    each page once its HTML is ready and again once it has loaded. Leave it empty if the site
    needs nothing.
 3. **Icon and splash**: the MAUI app's logo, on white. `mipmap-*/ic_launcher_foreground.png`
-   (the launcher icon) and `drawable-*/splash_logo.png` (the splash), made from its 240px
-   `splash.png`, so the largest sizes are scaled up; a bigger logo would make them sharper.
+   (the launcher icon, the logo 52dp wide on its 108dp canvas) and `drawable-*/splash_logo.png`
+   (the splash), made from its 240px `splash.png`, so the largest sizes are scaled up; a bigger
+   logo would make them sharper.
 4. **Signing**: release builds use the key in a git-ignored `keystore.properties` at the root
    (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). It must be the key the app was
    first published with, or the update won't install over it: for Al Hatorah that's the
