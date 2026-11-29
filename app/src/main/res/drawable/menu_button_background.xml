@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A round ripple with no mask, so it isn't cut square by the button's bounds. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/menu_ripple"
+    android:radius="22dp" />

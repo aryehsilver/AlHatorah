@@ -1,0 +1,19 @@
+[versions]
+agp = "9.5.1"
+kotlin = "2.4.21"
+activity = "1.13.0"
+coreKtx = "1.18.0"
+webkit = "1.18.0"
+swipeRefreshLayout = "1.2.0"
+profileInstaller = "1.4.0"
+
+[libraries]
+kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+androidx-activity = { module = "androidx.activity:activity", version.ref = "activity" }
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
+androidx-webkit = { module = "androidx.webkit:webkit", version.ref = "webkit" }
+androidx-swiperefreshlayout = { module = "androidx.swiperefreshlayout:swiperefreshlayout", version.ref = "swipeRefreshLayout" }
+androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileInstaller" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }

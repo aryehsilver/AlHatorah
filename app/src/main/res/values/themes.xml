@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Light or dark with the phone, which also tells pages that support it (prefers-color-scheme)
+      which to use. The window background is the splash, so that's what shows from the tap on
+      the icon until the app's first frame.
+    -->
+    <style name="Base.Theme.SiteWrapper" parent="android:Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@drawable/splash_background</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:alertDialogTheme">@style/Theme.SiteWrapper.Dialog</item>
+    </style>
+
+    <style name="Theme.SiteWrapper" parent="Base.Theme.SiteWrapper" />
+
+    <!--
+      Every dialog: the long-press link menu, Edit URL, Clear cookies and cache, and pages' own
+      alert() and confirm(). The phone's standard dialog with rounded corners; the dark version
+      is in values-night.
+    -->
+    <style name="Theme.SiteWrapper.Dialog" parent="android:Theme.DeviceDefault.Light.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_background</item>
+    </style>
+
+    <style name="MenuButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">46dp</item>
+        <item name="android:background">@drawable/menu_button_background</item>
+        <item name="android:scaleType">center</item>
+    </style>
+</resources>

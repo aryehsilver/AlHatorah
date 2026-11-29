@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dialogs' background: Android's own, but with rounder corners. The inset is the space Android
+  leaves around a dialog; the colour follows the dialog theme, so it's light or dark with the phone.
+-->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="16dp">
+    <shape android:shape="rectangle">
+        <corners android:radius="28dp" />
+        <solid android:color="?android:attr/colorBackground" />
+    </shape>
+</inset>

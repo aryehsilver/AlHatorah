@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The logo for Android 12+'s own splash, which wants a 288dp icon. The logo sits in the middle
+  128dp of it, so it lines up exactly with splash_background as the app takes over.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="288dp"
+        android:height="288dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+    <item
+        android:width="128dp"
+        android:height="128dp"
+        android:drawable="@drawable/splash_logo"
+        android:gravity="center" />
+</layer-list>

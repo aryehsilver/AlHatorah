@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Between the two halves of the split screen; drag it to resize them. SplitScreen sizes it. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="16dp"
+    android:background="@color/split_divider">
+
+    <View
+        android:id="@+id/split_handle"
+        android:layout_width="32dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center"
+        android:alpha="0.7"
+        android:background="@drawable/preview_handle" />
+</FrameLayout>

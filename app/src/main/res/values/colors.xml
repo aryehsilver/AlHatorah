@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Behind the status and navigation bars, as in the MAUI build. ("brand" comes from site.properties.) -->
+    <color name="system_bars">#FF000000</color>
+
+    <!-- The floating menu. -->
+    <color name="menu_background">#FF3C3C3C</color>
+    <color name="menu_border">#FF757575</color>
+    <color name="menu_icon">#FFFFFFFF</color>
+    <color name="menu_ripple">#40FFFFFF</color>
+
+    <!-- The bar between the two halves of the split screen (the dark-mode colour is in values-night). -->
+    <color name="split_divider">#FFD6D6D6</color>
+</resources>
