@@ -2,6 +2,8 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
+    // Only the home-screen widget uses Compose (through Glance); the app itself is plain views.
+    alias(libs.plugins.kotlin.compose)
 }
 
 // site.properties holds everything that changes from one wrapped site to the next.
@@ -89,6 +91,7 @@ android {
     buildFeatures {
         buildConfig = true
         resValues = true
+        compose = true
     }
 }
 
@@ -98,4 +101,6 @@ dependencies {
     implementation(libs.androidx.webkit)
     implementation(libs.androidx.swiperefreshlayout)
     implementation(libs.androidx.profileinstaller)
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.work.runtime)
 }

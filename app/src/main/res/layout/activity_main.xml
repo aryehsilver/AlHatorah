@@ -31,6 +31,21 @@
         </LinearLayout>
 
         <!--
+          While the app starts: the picture of the page as it was left (PageSnapshot), over the
+          page until the page itself has drawn. Drawn at its own size from the top left, as it was
+          taken at this view's size; MainActivity only shows it when the sizes match.
+        -->
+        <ImageView
+            android:id="@+id/last_page"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clickable="true"
+            android:focusable="false"
+            android:importantForAccessibility="no"
+            android:scaleType="matrix"
+            android:visibility="gone" />
+
+        <!--
           Pops out of the ⋯ button, which can be dragged elsewhere; FloatingMenu places both.
           Invisible rather than gone, so it's measured before its first show.
         -->

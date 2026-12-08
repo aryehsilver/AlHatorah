@@ -23,6 +23,7 @@ import android.webkit.WebStorage
 import android.webkit.WebView
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
@@ -30,7 +31,11 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
+import androidx.core.view.isVisible
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.alldev.sitewrapper.widget.PageSnapshot
+import kotlin.concurrent.thread
 
 /**
  * The whole app: one WebView showing the site, pull-to-refresh, the floating menu, long-press
@@ -52,6 +57,17 @@ class MainActivity : ComponentActivity(), PageHost, FloatingMenu.Actions {
     private val desktopUserAgent by lazy { DesktopSite.userAgent(this) }
     private var savedUrl: String? = null
     private var webDestroyed = false
+
+    /** Whether the current page has drawn yet; until it has, there's nothing to show the widget. */
+    private var pageDrawn = false
+
+    /** The picture of the page as it was left, while it shows over the reopened page. */
+    private var lastPage: ImageView? = null
+
+    /** How far down to scroll the reopened page, to put it back where it was left; 0 once done. */
+    private var restoreScrollY = 0
+    private var pageFinished = false
+    private var touched = false
 
     /** The Copy / Select all / Share bar while text on the page is selected. */
     private var textSelection: ActionMode? = null
@@ -104,10 +120,59 @@ class MainActivity : ComponentActivity(), PageHost, FloatingMenu.Actions {
         // A link that opened the app wins over the last page. Not when the activity is being
         // rebuilt, though, or when reopened from Recents: that intent is an old one.
         val linked = if (savedInstanceState == null) intent.siteUrl()?.takeIf { !intent.isFromRecents() } else null
-        web.loadUrl(linked ?: prefs.lastUrl ?: BuildConfig.START_URL)
+        val url = linked ?: prefs.lastUrl ?: BuildConfig.START_URL
+        if (linked == null) reopenWhereLeft(url)
+        web.loadUrl(url)
 
         // Don't hold the splash over a slow page: after a moment, let it be seen loading.
         web.postDelayed(::hideSplash, SPLASH_MAX_MS)
+    }
+
+    /**
+     * Reopening the last page: shows the picture of it as it was left (PageSnapshot) at once, while
+     * the page itself loads underneath, and scrolls the page back to where it was. The picture fades
+     * once the page has finished loading, after a few seconds if that's slow, or at the first touch.
+     */
+    private fun reopenWhereLeft(url: String) {
+        val panes: View = findViewById(R.id.panes)
+        val picture: ImageView = findViewById(R.id.last_page)
+        val app = applicationContext
+        thread(name = "LastPage") {
+            val page = PageSnapshot.read(app)?.takeIf { it.url == url } ?: return@thread
+            runOnUiThread {
+                if (isDestroyed || webDestroyed || touched) return@runOnUiThread
+                restoreScrollY = page.scrollY
+                if (pageFinished) {
+                    // The page beat the picture: just put it back where it was.
+                    restoreScroll()
+                    restoreScrollY = 0
+                    return@runOnUiThread
+                }
+                // Only a picture taken at this width lines up with the page (not after rotating, say).
+                panes.doOnLayout {
+                    if (page.image.width != panes.width || pageFinished || touched) return@doOnLayout
+                    picture.setImageBitmap(page.image)
+                    picture.isVisible = true
+                    lastPage = picture
+                    hideSplash()
+                    picture.postDelayed(::hideLastPage, LAST_PAGE_MAX_MS)
+                }
+            }
+        }
+    }
+
+    private fun hideLastPage() {
+        val view = lastPage ?: return
+        lastPage = null
+        view.animate().alpha(0f).setDuration(200).withEndAction {
+            view.isVisible = false
+            view.setImageDrawable(null)
+            view.alpha = 1f
+        }.start()
+    }
+
+    private fun restoreScroll() {
+        if (restoreScrollY > 0) web.scrollTo(0, restoreScrollY)
     }
 
     private fun setUpWebView() {
@@ -162,6 +227,10 @@ class MainActivity : ComponentActivity(), PageHost, FloatingMenu.Actions {
         if (event.actionMasked == MotionEvent.ACTION_DOWN && ::menu.isInitialized) {
             menu.onTouchDown(event.rawX, event.rawY)
             split.onTouchDown(event.rawX, event.rawY)
+            // Once the page is touched it's being used: no picture over it, and no scrolling it away.
+            touched = true
+            hideLastPage()
+            restoreScrollY = 0
         }
         return super.dispatchTouchEvent(event)
     }
@@ -199,6 +268,14 @@ class MainActivity : ComponentActivity(), PageHost, FloatingMenu.Actions {
         super.onPause()
         // Make sure logins are on disk in case Android closes the app while it's in the background.
         CookieManager.getInstance().flush()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // The home-screen widget shows the page as it was left. Taken now, once the app is off
+        // screen, so drawing it never holds anything up; not before the page has drawn, or the
+        // widget would get a blank picture in place of the last good one.
+        if (!webDestroyed && pageDrawn) PageSnapshot.capture(web)
     }
 
     override fun onDestroy() {
@@ -244,17 +321,27 @@ class MainActivity : ComponentActivity(), PageHost, FloatingMenu.Actions {
 
     // PageHost
 
-    override fun onPageStarted() = refreshGuard.reset()
+    override fun onPageStarted() {
+        refreshGuard.reset()
+        pageDrawn = false
+    }
 
     override fun onPageVisible() {
+        pageDrawn = true
         hideSplash()
         refresh.isRefreshing = false
+        restoreScroll()
     }
 
     override fun onPageFinished() {
         refresh.isRefreshing = false
         scripts.onPageFinished()
         updateBackHandling()
+        // The page is laid out in full now, so the scroll back lands where it was left.
+        pageFinished = true
+        restoreScroll()
+        restoreScrollY = 0
+        hideLastPage()
     }
 
     override fun onUrlChanged(url: String?) {
@@ -264,6 +351,7 @@ class MainActivity : ComponentActivity(), PageHost, FloatingMenu.Actions {
 
     override fun onPageFailed() {
         hideSplash()
+        hideLastPage()
         refresh.isRefreshing = false
     }
 
@@ -408,6 +496,7 @@ class MainActivity : ComponentActivity(), PageHost, FloatingMenu.Actions {
 
     private companion object {
         const val SPLASH_MAX_MS = 2500L
+        const val LAST_PAGE_MAX_MS = 4000L
         const val SEARCH_URL = "https://www.google.com/search?q="
     }
 }

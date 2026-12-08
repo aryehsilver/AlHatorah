@@ -28,4 +28,8 @@
     <string name="open_preview">Open page</string>
 
     <string name="launch_failed">Failed to launch application.</string>
+
+    <string name="widget_label">Current page</string>
+    <string name="widget_description">The page last open in the app. Tap it to carry on there.</string>
+    <string name="widget_empty">Open %1$s and the page you\'re on will show here.</string>
 </resources>

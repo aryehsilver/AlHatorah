@@ -54,8 +54,10 @@ beside the real app rather than over it.
 
 ## What it does
 
-- Opens the last page visited (the start page on a fresh install), behind a splash that stays
-  until the page first draws.
+- Opens the last page visited (the start page on a fresh install), scrolled to where it was
+  left. While it loads, a picture of it as it was left shows in its place, so it's there at once;
+  the live page takes over when it has loaded. (On a fresh install, a splash shows instead until
+  the page first draws.)
 - Pull down to refresh, except where the finger lands in something that scrolls by itself (a
   modal, a side panel) or that takes the drag (a map, a slider).
 - Floating "⋯" menu: back, forward, refresh, desktop/mobile site, and clear cookies and cache
@@ -70,6 +72,10 @@ beside the real app rather than over it.
   or moves its page into the main view. Back works in whichever half was touched last. It's
   built into the app, as Android 12 phones can't start the system's split screen from an app.
 - Dialogs have rounded corners and follow the phone's light or dark mode.
+- A home-screen widget ("Current page", 4×3 by default, any size) shows the page as it was when
+  the app last went into the background, under its title, site and the time. Widgets can't run
+  web pages, so it's a picture; tapping it goes back to the page in the app.
+  Debug builds have a widget gallery for checking its sizes (see `WidgetGalleryActivity`).
 - Full-screen video, file uploads, pinch-zoom on every page.
 - Links to other sites open in the browser; `tel:`, `mailto:`, `intent:` and other app links
   open their apps.
