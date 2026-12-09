@@ -340,8 +340,21 @@ class MainActivity : ComponentActivity(), PageHost, FloatingMenu.Actions {
         // The page is laid out in full now, so the scroll back lands where it was left.
         pageFinished = true
         restoreScroll()
-        restoreScrollY = 0
-        hideLastPage()
+        // site.js runs as the page finishes loading, and what it hides or adds above the fold
+        // only takes effect a frame or two later, shifting the page off where it was put back.
+        // So put it back once more after that, and only then take the picture away.
+        val target = restoreScrollY
+        if (target == 0) {
+            hideLastPage()
+            return
+        }
+        web.postDelayed({
+            if (!webDestroyed && restoreScrollY == target) {
+                restoreScroll()
+                restoreScrollY = 0
+            }
+            hideLastPage()
+        }, SETTLE_MS)
     }
 
     override fun onUrlChanged(url: String?) {
@@ -497,6 +510,7 @@ class MainActivity : ComponentActivity(), PageHost, FloatingMenu.Actions {
     private companion object {
         const val SPLASH_MAX_MS = 2500L
         const val LAST_PAGE_MAX_MS = 4000L
+        const val SETTLE_MS = 300L
         const val SEARCH_URL = "https://www.google.com/search?q="
     }
 }
